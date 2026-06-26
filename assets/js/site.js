@@ -15,7 +15,7 @@ function eventCardMarkup(event) {
   const ticketUrl = event.ticketUrl || "https://www.eventbrite.com.au/o/defence-in-business-28209412233";
   return `
     <article class="card event-card">
-      <img src="${img}" alt="${title}">
+      <img src="${img}" alt="${title}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/images/event-placeholder.jpg';">
       <div class="card-body">
         <p class="eyebrow">${event.state || ""}</p>
         <h3>${title}</h3>
@@ -51,35 +51,24 @@ function defaultEvent(stateKey) {
   };
 }
 
-function imageExists(url) {
-  return new Promise((resolve) => {
-    const image = new Image();
-    image.onload = () => resolve(true);
-    image.onerror = () => resolve(false);
-    image.src = `${url}?v=${Date.now()}`;
-  });
+function fallbackEventImage(stateKey) {
+  return stateKey === "queensland"
+    ? "assets/uploads/events/qld-event.jpg"
+    : "assets/uploads/events/vic-event.jpg";
 }
 
-async function resolveUploadedEventImage(stateKey, configuredImage) {
-  const baseName = stateKey === "queensland" ? "qld-event" : "vic-event";
-  const candidates = [];
-
-  if (configuredImage) {
-    candidates.push(configuredImage);
+async function fetchJsonWithTimeout(url, timeoutMs = 3500) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, { cache: "no-store", signal: controller.signal });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    return await response.json();
+  } finally {
+    clearTimeout(timeoutId);
   }
-
-  for (const ext of ["jpg", "jpeg", "png", "webp", "gif", "jfif"]) {
-    candidates.push(`assets/uploads/events/${baseName}.${ext}`);
-  }
-
-  const seen = new Set();
-  for (const candidate of candidates) {
-    if (seen.has(candidate)) continue;
-    seen.add(candidate);
-    // Probe known filenames in uploads/events so homepage reflects uploaded images.
-    if (await imageExists(candidate)) return candidate;
-  }
-  return "assets/images/event-placeholder.jpg";
 }
 
 async function loadEvents() {
@@ -92,23 +81,22 @@ async function loadEvents() {
   };
 
   try {
-    const response = await fetch("data/events.json", { cache: "no-store" });
-    const events = response.ok ? await response.json() : fallbackEvents;
+    const events = await fetchJsonWithTimeout("data/events.json");
     const merged = {
       queensland: { ...fallbackEvents.queensland, ...(events.queensland || {}) },
       victoria: { ...fallbackEvents.victoria, ...(events.victoria || {}) },
     };
 
-    merged.queensland.image = await resolveUploadedEventImage("queensland", merged.queensland.image);
-    merged.victoria.image = await resolveUploadedEventImage("victoria", merged.victoria.image);
+    merged.queensland.image = merged.queensland.image || fallbackEventImage("queensland");
+    merged.victoria.image = merged.victoria.image || fallbackEventImage("victoria");
 
     root.innerHTML = [merged.queensland, merged.victoria]
       .filter((event) => event.published !== false)
       .map(eventCardMarkup)
       .join("");
   } catch (error) {
-    fallbackEvents.queensland.image = await resolveUploadedEventImage("queensland");
-    fallbackEvents.victoria.image = await resolveUploadedEventImage("victoria");
+    fallbackEvents.queensland.image = fallbackEventImage("queensland");
+    fallbackEvents.victoria.image = fallbackEventImage("victoria");
     root.innerHTML = [fallbackEvents.queensland, fallbackEvents.victoria]
       .map(eventCardMarkup)
       .join("");

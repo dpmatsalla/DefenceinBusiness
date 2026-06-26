@@ -30,3 +30,20 @@ The previous-events page scans:
 `assets/uploads/gallery/`
 
 Any uploaded `.jpg`, `.jpeg`, `.png`, `.gif`, `.webp` or `.jfif` images appear automatically.
+
+## Event images
+
+The homepage upcoming event cards read event images from:
+
+`assets/uploads/events/`
+
+Admin uploads are stored as `qld-event.*` and `vic-event.*`.
+
+## Deployment note
+
+If production admins update content through `admin/`, keep these server folders/files as source of truth:
+
+- `data/`
+- `assets/uploads/`
+
+Avoid overwriting them during deploys unless you intentionally want to replace live CMS content.

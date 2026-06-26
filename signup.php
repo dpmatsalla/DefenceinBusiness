@@ -30,7 +30,7 @@ if (!$connection) {
     status_page('Subscription not saved', 'The mailing list database has not been configured yet.');
 }
 
-$stmt = $connection->prepare('INSERT INTO users (email, firstname, lastname, jobtitle, company, region, level, subscribed, unsubscribed) VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), 0)');
+$stmt = $connection->prepare('INSERT INTO users (email, firstname, lastname, jobtitle, company, region, level, subscribed, unsubscribed) VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), 0) ON DUPLICATE KEY UPDATE firstname = VALUES(firstname), lastname = VALUES(lastname), jobtitle = VALUES(jobtitle), company = VALUES(company), region = VALUES(region), level = VALUES(level), unsubscribed = 0');
 $stmt->bind_param('sssssss', $email, $firstname, $lastname, $jobtitle, $company, $region, $level);
 $stmt->execute();
 

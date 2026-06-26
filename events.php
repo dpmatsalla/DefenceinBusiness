@@ -91,7 +91,7 @@ sort($images);
   <footer class="site-footer">
     <div class="container footer-grid">
       <div><strong>Defence in Business</strong><br>Connecting business and those who have served their nation.</div>
-      <div class="footer-links"><a href="index.html">Home</a><a href="about.html">About</a><a href="committee.html">Committee</a></div>
+      <div class="footer-links"><a href="index.html">Home</a><a href="about.html">About</a><a href="committee.html">Committee</a><a href="privacy.html">Privacy</a></div>
       <div class="footer-links"><a href="https://www.linkedin.com/company/defence-in-business/">LinkedIn</a><a href="https://www.facebook.com/defenceinbusiness">Facebook</a></div>
     </div>
   </footer>

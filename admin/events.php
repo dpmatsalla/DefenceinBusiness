@@ -6,9 +6,13 @@ require_admin();
 
 $events = read_json_file('events.json', ['queensland' => [], 'victoria' => []]);
 $message = '';
+$eventUploadDir = dirname(__DIR__) . '/assets/uploads/events';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
+    if (!is_dir($eventUploadDir)) {
+        mkdir($eventUploadDir, 0755, true);
+    }
     foreach (['queensland', 'victoria'] as $key) {
         $events[$key] = [
             'state' => $key === 'queensland' ? 'Queensland' : 'Victoria',
@@ -26,8 +30,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $info = getimagesize($_FILES[$key . '_image']['tmp_name']);
             if ($info) {
                 $ext = image_type_to_extension($info[2], false) ?: 'jpg';
-                $filename = $key === 'queensland' ? 'qld-event.' . $ext : 'vic-event.' . $ext;
-                $target = dirname(__DIR__) . '/assets/uploads/events/' . $filename;
+                $base = $key === 'queensland' ? 'qld-event' : 'vic-event';
+                foreach (['jpg', 'jpeg', 'png', 'gif', 'webp', 'jfif'] as $candidateExt) {
+                    $oldPath = $eventUploadDir . '/' . $base . '.' . $candidateExt;
+                    if (is_file($oldPath)) {
+                        unlink($oldPath);
+                    }
+                }
+                $filename = $base . '.' . $ext;
+                $target = $eventUploadDir . '/' . $filename;
                 move_uploaded_file($_FILES[$key . '_image']['tmp_name'], $target);
                 $events[$key]['image'] = 'assets/uploads/events/' . $filename;
             }
