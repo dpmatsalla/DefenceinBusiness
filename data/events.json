@@ -1,0 +1,24 @@
+{
+  "queensland": {
+    "state": "Queensland",
+    "city": "Brisbane",
+    "title": "Next Queensland event announced soon",
+    "date": "Date to be confirmed",
+    "venue": "Venue to be confirmed",
+    "summary": "Join Defence in Business for professional development, generous networking time, food and drinks, and practical connections across Defence, industry, government and the veteran community.",
+    "ticketUrl": "https://www.eventbrite.com.au/o/defence-in-business-28209412233",
+    "image": "assets/uploads/events/qld-event.jpg",
+    "published": true
+  },
+  "victoria": {
+    "state": "Victoria",
+    "city": "Melbourne",
+    "title": "Next Victoria event announced soon",
+    "date": "Date to be confirmed",
+    "venue": "Venue to be confirmed",
+    "summary": "Meet serving and transitioning military members, veterans, employers, Defence industry, government partners and supporters in a trusted professional setting.",
+    "ticketUrl": "https://www.eventbrite.com.au/o/defence-in-business-28209412233",
+    "image": "assets/uploads/events/vic-event.png",
+    "published": true
+  }
+}

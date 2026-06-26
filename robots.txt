@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /includes/
+Disallow: /contact.php
+Disallow: /signup.php
+Disallow: /unsubscribe.php
+Disallow: /data/
+
+Sitemap: https://defenceinbusiness.com/sitemap.xml
